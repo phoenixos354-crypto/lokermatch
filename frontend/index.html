@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LokerMatch — Karir Impianmu, Setiap Hari</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #5b7fff;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --tg: #2AABEE;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* GLOW ORBS */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(91,127,255,0.12); top: -100px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(167,139,250,0.08); bottom: 100px; left: -100px; }
+
+  /* === PAGES === */
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* === LOGIN PAGE === */
+  #login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  #login-page.active { display: flex; }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+  }
+
+  .logo-mark {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 1.5rem;
+    box-shadow: 0 0 40px rgba(91,127,255,0.3);
+  }
+
+  .login-card h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .login-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; line-height: 1.6; }
+
+  .btn-tg {
+    background: var(--tg);
+    color: white;
+    border: none;
+    padding: 0.9rem 2rem;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-tg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.1), transparent);
+  }
+  .btn-tg:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(42,171,238,0.3); }
+  .btn-tg:active { transform: translateY(0); }
+
+  .tg-icon { font-size: 1.2rem; }
+
+  .features {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.8rem; margin-top: 1.8rem;
+  }
+  .feat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem;
+    text-align: left;
+  }
+  .feat-icon { font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .feat-text { font-size: 0.75rem; color: var(--muted); }
+
+  /* === MAIN APP === */
+  #app-page { min-height: 100vh; }
+
+  .topbar {
+    background: rgba(17,17,24,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .topbar-brand span { color: var(--accent); }
+
+  .user-chip {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.85rem;
+  }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--tg), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 600; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    background: var(--surface);
+  }
+  .tab {
+    padding: 0.9rem 1.2rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* UPLOAD SECTION */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+  }
+  .section-sub { color: var(--muted); font-size: 0.875rem; margin-bottom: 1.5rem; }
+
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    position: relative;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: rgba(91,127,255,0.05); }
+  .upload-zone.uploaded { border-color: var(--green); border-style: solid; background: rgba(52,211,153,0.05); }
+
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .upload-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+  .upload-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .upload-hint { color: var(--muted); font-size: 0.78rem; }
+  .upload-status { color: var(--green); font-size: 0.8rem; margin-top: 0.5rem; font-weight: 500; }
+
+  /* PROFILE FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group label { font-size: 0.8rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+  .form-group select option { background: var(--surface2); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .form-full { grid-column: 1 / -1; }
+
+  .tags-input {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.5rem;
+    min-height: 45px;
+    cursor: text;
+  }
+  .tag {
+    background: rgba(91,127,255,0.2);
+    border: 1px solid rgba(91,127,255,0.3);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.78rem;
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+  .tag-remove { cursor: pointer; opacity: 0.6; }
+  .tags-input input { background: transparent; border: none; outline: none; color: var(--text); font-family: 'DM Sans'; font-size: 0.88rem; min-width: 100px; flex: 1; }
+
+  /* BUTTONS */
+  .btn {
+    padding: 0.8rem 1.5rem;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    box-shadow: 0 4px 20px rgba(91,127,255,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(91,127,255,0.35); }
+  .btn-secondary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  .btn-row { display: flex; gap: 0.8rem; align-items: center; margin-top: 1.5rem; }
+
+  /* LOADING */
+  .loading-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.3s;
+    margin-top: 1rem;
+  }
+
+  /* LOKER CARDS */
+  .loker-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .badge { background: rgba(91,127,255,0.2); border: 1px solid rgba(91,127,255,0.3); color: var(--accent); border-radius: 20px; padding: 0.3rem 0.8rem; font-size: 0.78rem; font-weight: 500; }
+  .badge-green { background: rgba(52,211,153,0.15); border-color: rgba(52,211,153,0.3); color: var(--green); }
+
+  .loker-grid { display: flex; flex-direction: column; gap: 1rem; }
+
+  .loker-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.3rem 1.5rem;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .loker-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .loker-card:hover { border-color: rgba(91,127,255,0.3); transform: translateX(4px); }
+  .loker-card:hover::before { opacity: 1; }
+  .loker-card.selected { border-color: var(--accent); background: rgba(91,127,255,0.05); }
+  .loker-card.selected::before { opacity: 1; }
+
+  .loker-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.7rem; }
+  .loker-company { display: flex; align-items: center; gap: 0.7rem; }
+  .company-logo {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--surface2), var(--border));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .company-name { font-size: 0.78rem; color: var(--muted); }
+  .job-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; }
+
+  .match-score {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem;
+    flex-shrink: 0;
+  }
+  .score-num { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; }
+  .score-label { font-size: 0.7rem; color: var(--muted); }
+  .score-high { color: var(--green); }
+  .score-mid { color: var(--yellow); }
+  .score-low { color: var(--red); }
+
+  .loker-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
+  .meta-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+
+  .loker-summary { font-size: 0.82rem; color: var(--muted); line-height: 1.5; margin-bottom: 1rem; }
+
+  .loker-actions { display: flex; gap: 0.5rem; }
+  .btn-sm { padding: 0.5rem 1rem; font-size: 0.8rem; border-radius: 8px; }
+
+  /* SURAT LAMARAN MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 1.5rem;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .modal-header {
+    padding: 1.5rem 1.5rem 0;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0;
+    background: var(--surface);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    z-index: 1;
+  }
+  .modal-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+  .modal-close { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 0.3rem 0.6rem; cursor: pointer; font-size: 1rem; }
+  .modal-body { padding: 1.5rem; }
+
+  .letter-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 200px;
+  }
+  .generating { color: var(--muted); font-style: italic; }
+
+  .typing-cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--accent);
+    animation: blink 1s infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* SETTINGS */
+  .settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .settings-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-label { font-size: 0.9rem; }
+  .settings-desc { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .toggle {
+    width: 44px; height: 24px;
+    background: var(--border);
+    border-radius: 100px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* STATUS NOTIF */
+  .notif-status {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
+    color: var(--green);
+    margin-bottom: 1rem;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state h3 { font-family: 'Syne', sans-serif; color: var(--text); margin-bottom: 0.5rem; }
+
+  /* SPINNER */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* PULSE */
+  .pulse-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse-anim 2s infinite;
+    display: inline-block;
+  }
+  @keyframes pulse-anim {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+  }
+
+  /* PROGRESS BAR SCORE */
+  .score-bar-wrap { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  /* FILTER BAR */
+  .filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.2rem;
+    display: flex; flex-wrap: wrap; gap: 0.8rem;
+    align-items: center;
+  }
+  .filter-group {
+    display: flex; flex-direction: column; gap: 0.3rem;
+    flex: 1; min-width: 160px;
+  }
+  .filter-label {
+    font-size: 0.7rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .fchip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .fchip:hover { border-color: var(--accent); color: var(--text); }
+  .fchip.active {
+    background: rgba(91,127,255,0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .fchip.remote-chip.active {
+    background: rgba(52,211,153,0.15);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .fchip.hybrid-chip.active {
+    background: rgba(251,191,36,0.15);
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+  .filter-divider { width: 1px; background: var(--border); height: 40px; flex-shrink: 0; }
+  .filter-result-info {
+    font-size: 0.8rem; color: var(--muted);
+    display: flex; align-items: center; gap: 0.4rem;
+    margin-left: auto; white-space: nowrap;
+  }
+
+  /* LOKER TYPE BADGE */
+  .type-badge {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .type-remote { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+  .type-hybrid { background: rgba(251,191,36,0.15); color: var(--yellow); border: 1px solid rgba(251,191,36,0.3); }
+  .type-onsite { background: rgba(91,127,255,0.15); color: var(--accent); border: 1px solid rgba(91,127,255,0.3); }
+  .type-parttime { background: rgba(167,139,250,0.15); color: var(--accent2); border: 1px solid rgba(167,139,250,0.3); }
+
+  /* DISTANCE BADGE */
+  .dist-badge {
+    font-size: 0.72rem; color: var(--muted);
+    display: flex; align-items: center; gap: 0.25rem;
+  }
+
+  @media (max-width: 600px) {
+    .upload-grid, .form-grid { grid-template-columns: 1fr; }
+    .tabs { overflow-x: auto; }
+    .loker-top { flex-direction: column; gap: 0.5rem; }
+    .filter-bar { flex-direction: column; }
+    .filter-divider { width: 100%; height: 1px; }
+    .filter-result-info { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- MAIN APP -->
+<div id="app-page" class="page active">
+  <div class="topbar">
+    <div class="topbar-brand">🎯 Loker<span>Match</span></div>
+    <div class="user-chip">
+      <div class="avatar">RD</div>
+      <span>Rangga D.</span>
+      <span style="color:var(--muted)">· via Telegram</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('profil')">👤 Profil & CV</div>
+    <div class="tab" onclick="switchTab('loker')">🔍 Loker Untukmu</div>
+    <div class="tab" onclick="switchTab('settings')">⚙️ Pengaturan</div>
+  </div>
+
+  <!-- TAB: PROFIL -->
+  <div id="tab-profil" class="tab-content active">
+    <div class="container">
+      <div class="section-title">Profil Karirmu</div>
+      <div class="section-sub">Upload CV dan isi preferensi kerja agar AI bisa mencarikan loker yang paling cocok.</div>
+
+      <div class="upload-grid">
+        <div class="upload-zone" id="cv-zone" onclick="document.getElementById('cv-input').click()">
+          <input type="file" id="cv-input" accept=".pdf,.doc,.docx" onchange="handleUpload('cv')" onclick="event.stopPropagation()">
+          <div class="upload-icon" id="cv-icon">📄</div>
+          <div class="upload-title">Upload CV</div>
+          <div class="upload-hint">PDF, DOC, DOCX — maks 5MB</div>
+          <div class="upload-status" id="cv-status"></div>
+        </div>
+        <div class="upload-zone" id="porto-zone" onclick="document.getElementById('porto-input').click()">
+          <input type="file" id="porto-input" accept=".pdf,.zip,.jpg,.png" onchange="handleUpload('porto')" onclick="event.stopPropagation()">
+          <div class="upload-icon" id="porto-icon">🗂️</div>
+          <div class="upload-title">Upload Portofolio</div>
+          <div class="upload-hint">PDF, ZIP, atau gambar — maks 10MB</div>
+          <div class="upload-status" id="porto-status"></div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" placeholder="Rangga Dewantara" id="f-nama" value="Rangga Dewantara">
+        </div>
+        <div class="form-group">
+          <label>Kota / Area Kerja</label>
+          <input type="text" placeholder="Nganjuk, Jawa Timur" id="f-kota" value="Nganjuk, Jawa Timur">
+        </div>
+        <div class="form-group">
+          <label>Bidang Pekerjaan</label>
+          <select id="f-bidang">
+            <option>Teknologi Informasi</option>
+            <option>Marketing & Sales</option>
+            <option>Akuntansi & Keuangan</option>
+            <option>Teknik / Engineering</option>
+            <option>Administrasi</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Level Pengalaman</label>
+          <select id="f-level">
+            <option>Fresh Graduate</option>
+            <option>1-2 Tahun</option>
+            <option>3-5 Tahun</option>
+            <option>5+ Tahun</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Gaji Minimum (Rp)</label>
+          <input type="text" placeholder="3.000.000" id="f-gaji" value="3.000.000">
+        </div>
+        <div class="form-group">
+          <label>Tipe Kerja</label>
+          <select id="f-tipe">
+            <option>Full Time</option>
+            <option>Part Time</option>
+            <option>Remote</option>
+            <option>Hybrid</option>
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Skill Utama (tekan Enter untuk tambah)</label>
+          <div class="tags-input" id="skills-tags" onclick="document.getElementById('skill-input').focus()">
+            <div class="tag">JavaScript <span class="tag-remove" onclick="removeTag(this)">×</span></div>
+            <div class="tag">React <span class="tag-remove" onclick="removeTag(this)">×</span></div>
+            <div class="tag">Node.js <span class="tag-remove" onclick="removeTag(this)">×</span></div>
+            <input type="text" id="skill-input" placeholder="Tambah skill..." onkeydown="addSkillTag(event)">
+          </div>
+        </div>
+        <div class="form-group form-full">
+          <label>Deskripsi Singkat Diri (untuk AI)</label>
+          <textarea id="f-desc" placeholder="Ceritakan pengalaman dan tujuan karirmu...">Fresh graduate jurusan Informatika dengan keahlian di bidang web development. Mencari posisi sebagai developer di perusahaan teknologi atau startup di area Nganjuk atau sekitarnya.</textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="cariLoker()">
+          <span>🔍</span> Cari Loker Sekarang
+        </button>
+        <button class="btn btn-secondary" onclick="simpanProfil()">
+          💾 Simpan Profil
+        </button>
+      </div>
+      <div class="loading-bar" id="search-bar"></div>
+      <div id="search-status" style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;"></div>
+    </div>
+  </div>
+
+  <!-- TAB: LOKER -->
+  <div id="tab-loker" class="tab-content">
+    <div class="container">
+      <div class="loker-header">
+        <div>
+          <div class="section-title">Loker Untukmu</div>
+          <div class="section-sub" id="loker-date">Diperbarui hari ini</div>
+        </div>
+        <div id="loker-badge" class="badge" style="display:none"></div>
+        <button id="btn-digest" class="btn btn-secondary" style="display:none;font-size:0.8rem;padding:0.5rem 1rem" onclick="kirimDigest()">✈️ Kirim Digest ke Telegram</button>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar" id="filter-bar" style="display:none">
+        <div class="filter-group">
+          <div class="filter-label">📍 Lokasi</div>
+          <div class="filter-chips" id="filter-lokasi">
+            <div class="fchip active" data-val="semua" onclick="toggleFilter('lokasi',this)">Semua</div>
+            <div class="fchip active" data-val="Nganjuk" onclick="toggleFilter('lokasi',this)">Nganjuk</div>
+            <div class="fchip active" data-val="Jombang" onclick="toggleFilter('lokasi',this)">Jombang</div>
+            <div class="fchip active" data-val="Kediri" onclick="toggleFilter('lokasi',this)">Kediri</div>
+            <div class="fchip active" data-val="Madiun" onclick="toggleFilter('lokasi',this)">Madiun</div>
+            <div class="fchip active" data-val="Remote" onclick="toggleFilter('lokasi',this)">🌐 Remote</div>
+          </div>
+        </div>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-group">
+          <div class="filter-label">⏱️ Tipe Kerja</div>
+          <div class="filter-chips" id="filter-tipe">
+            <div class="fchip remote-chip active" data-val="Remote" onclick="toggleFilter('tipe',this)">🌐 Remote</div>
+            <div class="fchip hybrid-chip active" data-val="Hybrid" onclick="toggleFilter('tipe',this)">🔀 Hybrid</div>
+            <div class="fchip active" data-val="Full Time" onclick="toggleFilter('tipe',this)">🏢 Onsite</div>
+            <div class="fchip active" data-val="Part Time" onclick="toggleFilter('tipe',this)">⏰ Part Time</div>
+          </div>
+        </div>
+
+        <div class="filter-result-info" id="filter-count">
+          <span id="filtered-num">0</span> hasil
+        </div>
+      </div>
+
+      <div id="loker-list">
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>Belum ada hasil</h3>
+          <p>Lengkapi profilmu dan klik "Cari Loker Sekarang"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SETTINGS -->
+  <div id="tab-settings" class="tab-content">
+    <div class="container">
+      <div class="section-title">Pengaturan</div>
+      <div class="section-sub">Atur preferensi notifikasi dan integrasi Telegram.</div>
+
+      <div class="notif-status">
+        <span class="pulse-dot"></span>
+        Terhubung ke Telegram · @rangga_d
+      </div>
+
+      <div class="settings-card">
+        <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:0.8rem;">Notifikasi Telegram</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Digest Harian</div>
+            <div class="settings-desc">Kirim 5–10 loker terbaik setiap pagi pukul 08.00</div>
+          </div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Notifikasi Loker Baru</div>
+            <div class="settings-desc">Kirim langsung saat ada loker cocok baru</div>
+          </div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Sertakan Surat Lamaran</div>
+            <div class="settings-desc">Generate surat lamaran otomatis saat notif dikirim</div>
+          </div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:0.8rem;">Pencarian</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Radius Pencarian</div>
+            <div class="settings-desc">Cari loker di kota-kota sekitar area utama</div>
+          </div>
+          <select style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:0.4rem 0.6rem;font-family:'DM Sans'">
+            <option>Kota saja</option>
+            <option>50 km</option>
+            <option selected>100 km</option>
+            <option>Semua Jawa Timur</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Sumber Loker</div>
+            <div class="settings-desc">Platform yang digunakan untuk mencari lowongan</div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--accent)">Indeed, Jobstreet, Kitalulus</div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:0.8rem;">API & Integrasi</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Gemini API</div>
+            <div class="settings-desc">Digunakan untuk AI matching & generate surat lamaran</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:var(--green)">
+            <span class="pulse-dot"></span> Terhubung
+          </div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Telegram Bot</div>
+            <div class="settings-desc">Bot untuk mengirim notifikasi harian</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:var(--green)">
+            <span class="pulse-dot"></span> Aktif
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SURAT LAMARAN -->
+<div class="modal-overlay" id="surat-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-job-title">Surat Lamaran</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem;" id="modal-company">Dibuat otomatis oleh AI</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="letter-box" id="letter-content"><span class="generating">Sedang membuat surat lamaran...</span></div>
+      <div style="display:flex;gap:0.8rem;margin-top:1rem;">
+        <button class="btn btn-primary btn-sm" onclick="copyLetter()">📋 Salin</button>
+        <button class="btn btn-secondary btn-sm" onclick="sendToTelegram()">✈️ Kirim ke Telegram</button>
+        <button class="btn btn-secondary btn-sm" id="regen-btn" onclick="regenLetter()">🔄 Buat Ulang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let currentJobs = [];
+let selectedJob = null;
+let currentLetter = '';
+let activeFiltersLokasi = new Set(['semua','Nganjuk','Jombang','Kediri','Madiun','Remote']);
+let activeFiltersTipe   = new Set(['Remote','Hybrid','Full Time','Part Time']);
+
+// ===== INIT =====
+window.addEventListener('load', async () => {
+  try {
+    const status = await fetch(`${API}/scrape/status`).then(r=>r.json());
+    if (status.total > 0) {
+      const jobs = await fetch(`${API}/jobs`).then(r=>r.json());
+      currentJobs = jobs.map((j,i)=>({...j,id:i+1}));
+      showJobResults();
+    }
+    const profile = await fetch(`${API}/profile`).then(r=>r.json());
+    if (profile && profile.nama) fillProfileForm(profile);
+  } catch(e) { console.log('Server belum siap:', e.message); }
+});
+
+function fillProfileForm(p) {
+  if (p.nama)      document.getElementById('f-nama').value = p.nama;
+  if (p.ringkasan) document.getElementById('f-desc').value = p.ringkasan;
+  if (p.skills?.length) {
+    const container = document.getElementById('skills-tags');
+    const input     = document.getElementById('skill-input');
+    // Hapus tag lama dulu
+    container.querySelectorAll('.tag').forEach(t=>t.remove());
+    p.skills.forEach(skill => {
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.innerHTML = `${skill} <span class="tag-remove" onclick="removeTag(this)">×</span>`;
+      container.insertBefore(tag, input);
+    });
+  }
+}
+
+// ===== LOGIN =====
+function loginWithTelegram() {
+  const btn = document.querySelector('.btn-tg');
+  btn.innerHTML = '<span class="spinner"></span> Menghubungkan...';
+  btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('login-page').classList.remove('active');
+    document.getElementById('app-page').classList.add('active');
+  }, 1800);
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    ['profil','loker','settings'].forEach((name,j) => { if(i===j) t.classList.toggle('active', name===tab); });
+  });
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ===== UPLOAD CV =====
+async function handleUpload(type) {
+  const zone   = document.getElementById(type+'-zone');
+  const icon   = document.getElementById(type+'-icon');
+  const status = document.getElementById(type+'-status');
+  const input  = document.getElementById(type+'-input');
+  if (!input.files.length) return;
+  const file = input.files[0];
+
+  if (type === 'cv') {
+    icon.textContent  = '⏳';
+    status.textContent = 'Mengekstrak profil dari CV...';
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const res  = await fetch(`${API}/upload-cv`, { method:'POST', body:formData });
+      const data = await res.json();
+      if (data.ok) {
+        icon.textContent  = '✅';
+        status.textContent = `✅ Profil diekstrak: ${data.profile.nama || file.name}`;
+        zone.classList.add('uploaded');
+        fillProfileForm(data.profile);
+        showToast('✅ CV berhasil diproses! Profil otomatis terisi.');
+      } else {
+        icon.textContent  = '❌';
+        status.textContent = `Gagal: ${data.error}`;
+      }
+    } catch(e) {
+      icon.textContent  = '❌';
+      status.textContent = 'Pastikan server.py berjalan';
+    }
+  } else {
+    icon.textContent  = '✅';
+    status.textContent = `${file.name} (${(file.size/1024).toFixed(0)} KB)`;
+    zone.classList.add('uploaded');
+  }
+}
+
+// ===== SKILL TAGS =====
+function addSkillTag(e) {
+  if (e.key !== 'Enter') return;
+  const input = document.getElementById('skill-input');
+  const val   = input.value.trim();
+  if (!val) return;
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.innerHTML = `${val} <span class="tag-remove" onclick="removeTag(this)">×</span>`;
+  document.getElementById('skills-tags').insertBefore(tag, input);
+  input.value = '';
+  e.preventDefault();
+}
+function removeTag(el) { el.parentElement.remove(); }
+
+// ===== SIMPAN PROFIL =====
+async function simpanProfil() {
+  const btn    = event.target;
+  const skills = Array.from(document.querySelectorAll('#skills-tags .tag')).map(t=>t.textContent.replace('×','').trim());
+  const profile = {
+    nama:    document.getElementById('f-nama').value,
+    bidang:  document.getElementById('f-bidang').value,
+    ringkasan: document.getElementById('f-desc').value,
+    skills,
+    lokasi:  document.getElementById('f-kota').value,
+    gaji_minimum: document.getElementById('f-gaji').value,
+    tipe_kerja:   document.getElementById('f-tipe').value,
+  };
+  btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const res  = await fetch(`${API}/profile`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(profile) });
+    const data = await res.json();
+    btn.textContent = data.ok ? '✅ Tersimpan!' : '❌ Gagal';
+  } catch(e) { btn.textContent = '❌ Error'; }
+  setTimeout(()=>btn.textContent='💾 Simpan Profil', 2000);
+}
+
+// ===== FILTER =====
+function toggleFilter(group, el) {
+  const val       = el.dataset.val;
+  const filterSet = group==='lokasi' ? activeFiltersLokasi : activeFiltersTipe;
+  if (val === 'semua') {
+    const chips    = document.querySelectorAll('#filter-lokasi .fchip:not([data-val="semua"])');
+    const allActive = [...chips].every(c=>c.classList.contains('active'));
+    chips.forEach(c => { c.classList.toggle('active', !allActive); allActive ? activeFiltersLokasi.delete(c.dataset.val) : activeFiltersLokasi.add(c.dataset.val); });
+    el.classList.toggle('active', !allActive);
+    allActive ? activeFiltersLokasi.delete('semua') : activeFiltersLokasi.add('semua');
+  } else {
+    el.classList.toggle('active');
+    el.classList.contains('active') ? filterSet.add(val) : filterSet.delete(val);
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  const filtered = currentJobs.filter(job => {
+    const lokasiOk = activeFiltersLokasi.has('semua') || activeFiltersLokasi.size===0 ||
+      [...activeFiltersLokasi].some(l=>(job.location||'').includes(l)||(l==='Remote'&&job.type==='Remote'));
+    const tipeOk = activeFiltersTipe.size===0 || activeFiltersTipe.has(job.type);
+    return lokasiOk && tipeOk;
+  });
+  document.getElementById('filtered-num').textContent = filtered.length;
+  renderLokerCards(filtered);
+}
+
+// ===== CARI LOKER =====
+async function cariLoker() {
+  const bar    = document.getElementById('search-bar');
+  const status = document.getElementById('search-status');
+  const btn    = document.querySelector('#tab-profil .btn-primary');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Mencari...';
+
+  // Simpan profil dulu
+  const skills = Array.from(document.querySelectorAll('#skills-tags .tag')).map(t=>t.textContent.replace('×','').trim());
+  await fetch(`${API}/profile`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+    nama: document.getElementById('f-nama').value,
+    bidang: document.getElementById('f-bidang').value,
+    ringkasan: document.getElementById('f-desc').value,
+    skills, lokasi: document.getElementById('f-kota').value,
+  })});
+
+  bar.style.width  = '10%';
+  status.textContent = '🚀 Memulai scraping loker...';
+  await fetch(`${API}/scrape`, { method:'POST' });
+
+  const steps = [
+    [30, '📡 Scraping Indeed & LinkedIn...'],
+    [55, '🌐 Mencari loker remote Indonesia...'],
+    [75, '🤖 AI mencocokkan dengan profilmu...'],
+    [88, '📍 Menyortir berdasarkan kecocokan...'],
+  ];
+  for (const [pct,msg] of steps) {
+    bar.style.width  = pct+'%';
+    status.textContent = msg;
+    await new Promise(r=>setTimeout(r,3500));
+  }
+
+  // Poll sampai data tersedia
+  for (let i=0; i<25; i++) {
+    await new Promise(r=>setTimeout(r,3000));
+    const s = await fetch(`${API}/scrape/status`).then(r=>r.json()).catch(()=>({total:0}));
+    if (s.total > 0) {
+      bar.style.width  = '100%';
+      status.textContent = `✅ ${s.total} loker ditemukan!`;
+      const jobs = await fetch(`${API}/jobs`).then(r=>r.json());
+      currentJobs = jobs.map((j,idx)=>({...j,id:idx+1}));
+      showJobResults();
+      switchTab('loker');
+      break;
+    }
+    bar.style.width = Math.min(88+i*0.5, 95)+'%';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>🔍</span> Cari Loker Sekarang';
+  setTimeout(()=>{ bar.style.width='0%'; status.textContent=''; }, 2000);
+}
+
+function showJobResults() {
+  const badge = document.getElementById('loker-badge');
+  badge.style.display  = 'block';
+  badge.textContent    = `${currentJobs.length} loker ditemukan`;
+  badge.className      = 'badge badge-green';
+  document.getElementById('loker-date').textContent = `Diperbarui ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}`;
+  document.getElementById('filter-bar').style.display     = 'flex';
+  document.getElementById('btn-digest').style.display     = 'inline-flex';
+  document.getElementById('filtered-num').textContent     = currentJobs.length;
+  applyFilters();
+}
+
+// ===== RENDER KARTU LOKER =====
+function renderLokerCards(jobs) {
+  const list = document.getElementById('loker-list');
+  if (!jobs.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔎</div><h3>Tidak ada hasil</h3><p>Coba ubah filter lokasi atau tipe kerja</p></div>`;
+    return;
+  }
+  const srcIcon = {indeed:'🔵', linkedin:'🔷'};
+  list.innerHTML = [...jobs].sort((a,b)=>(b.match||0)-(a.match||0)).map(job => {
+    const m        = job.match||0;
+    const sCls     = m>=80?'score-high':m>=60?'score-mid':'score-low';
+    const bColor   = m>=80?'var(--green)':m>=60?'var(--yellow)':'var(--red)';
+    const tCls     = job.type==='Remote'?'type-remote':job.type==='Hybrid'?'type-hybrid':job.type==='Part Time'?'type-parttime':'type-onsite';
+    const tLabel   = job.type==='Full Time'?'Onsite':(job.type||'Full Time');
+    const ico      = srcIcon[(job.source||'').toLowerCase()]||'💼';
+    const locHtml  = job.type==='Remote'
+      ? `<span class="meta-chip" style="color:var(--green);border-color:rgba(52,211,153,0.3)">🌐 Remote</span>`
+      : `<span class="meta-chip">📍 ${job.location||'-'}</span>`;
+    const tagsHtml = (job.tags||[]).map(t=>`<div class="meta-chip">🏷️ ${t}</div>`).join('');
+    const urlBtn   = job.url?`<button class="btn btn-secondary btn-sm" onclick="lihatLoker(event,'${job.url}')">🔗 Lihat Loker</button>`:'';
+    return `
+      <div class="loker-card" id="job-${job.id}" onclick="selectJob(${job.id})">
+        <div class="loker-top">
+          <div class="loker-company">
+            <div class="company-logo">${ico}</div>
+            <div>
+              <div class="job-title">${job.title||'-'} <span class="type-badge ${tCls}">${tLabel}</span></div>
+              <div class="company-name">${job.company||'-'} · <span style="color:var(--muted);font-size:0.72rem">${job.source||''}</span></div>
+            </div>
+          </div>
+          <div class="match-score">
+            <div class="score-num ${sCls}">${m}%</div>
+            <div class="score-label">cocok</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
+          <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${m}%;background:${bColor}"></div></div>
+        </div>
+        <div class="loker-meta">${locHtml}<div class="meta-chip">💰 ${job.salary||'Tidak disebutkan'}</div>${tagsHtml}</div>
+        ${job.summary?`<div class="loker-summary">${job.summary}</div>`:''}
+        <div class="loker-actions">
+          <button class="btn btn-primary btn-sm" onclick="buatLamaran(event,${job.id})">✍️ Buat Lamaran</button>
+          ${urlBtn}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function selectJob(id) {
+  document.querySelectorAll('.loker-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('job-'+id)?.classList.add('selected');
+  selectedJob = currentJobs.find(j=>j.id===id);
+}
+function lihatLoker(e, url) {
+  e.stopPropagation();
+  if (url && url!=='undefined') window.open(url,'_blank');
+}
+
+// ===== SURAT LAMARAN =====
+async function buatLamaran(e, id) {
+  e.stopPropagation();
+  const job = currentJobs.find(j=>j.id===id);
+  selectedJob = job;
+  document.getElementById('modal-job-title').textContent  = `Lamaran: ${job.title}`;
+  document.getElementById('modal-company').textContent    = `${job.company} · Dibuat oleh Gemini AI`;
+  document.getElementById('letter-content').innerHTML     = '<span class="generating">Membuat surat lamaran dengan AI... <span class="typing-cursor"></span></span>';
+  document.getElementById('surat-modal').classList.add('open');
+  await generateLetter(job);
+}
+
+async function generateLetter(job) {
+  try {
+    const res  = await fetch(`${API}/cover-letter`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({job}) });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    currentLetter = data.letter;
+    const box = document.getElementById('letter-content');
+    box.innerHTML = '';
+    let i = 0;
+    const iv = setInterval(()=>{
+      if (i>=currentLetter.length) { clearInterval(iv); box.innerHTML=currentLetter.replace(/\n/g,'<br>'); return; }
+      box.innerHTML = currentLetter.slice(0,i).replace(/\n/g,'<br>')+'<span class="typing-cursor"></span>';
+      i+=8;
+    }, 20);
+  } catch(err) {
+    document.getElementById('letter-content').innerHTML = `<span style="color:var(--red)">⚠️ ${err.message}</span>`;
+  }
+}
+
+async function regenLetter() { if (selectedJob) await generateLetter(selectedJob); }
+function closeModal() { document.getElementById('surat-modal').classList.remove('open'); }
+
+function copyLetter() {
+  navigator.clipboard.writeText(currentLetter).then(()=>{
+    const btn = document.querySelector('.modal-body .btn-primary');
+    btn.textContent = '✅ Tersalin!';
+    setTimeout(()=>btn.innerHTML='📋 Salin',2000);
+  });
+}
+
+async function sendToTelegram() {
+  if (!currentLetter) { alert('Generate surat dulu!'); return; }
+  const btn  = document.querySelector('.modal-body .btn-secondary');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> Mengirim...';
+  btn.disabled  = true;
+  try {
+    const res  = await fetch(`${API}/telegram/test`, { method:'POST' });
+    const data = await res.json();
+    btn.innerHTML = data.ok ? '✅ Terkirim!' : '❌ Gagal';
+    if (!data.ok) alert('Error: '+(data.error||''));
+  } catch(e) { btn.innerHTML='❌ Error'; }
+  setTimeout(()=>{ btn.innerHTML=orig; btn.disabled=false; },3000);
+}
+
+async function kirimDigest() {
+  const btn = document.getElementById('btn-digest');
+  btn.innerHTML = '<span class="spinner"></span> Mengirim...';
+  btn.disabled  = true;
+  try {
+    await fetch(`${API}/scrape`, { method:'POST' });
+    btn.innerHTML = '✅ Digest Terkirim!';
+  } catch(e) { btn.innerHTML='❌ Gagal'; }
+  setTimeout(()=>{ btn.innerHTML='✈️ Kirim Digest ke Telegram'; btn.disabled=false; },3000);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#1a1a26;border:1px solid var(--accent);color:var(--text);padding:0.8rem 1.5rem;border-radius:10px;font-size:0.88rem;z-index:999;transition:opacity 0.3s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.opacity='1';
+  setTimeout(()=>t.style.opacity='0',3000);
+}
+
+document.getElementById('surat-modal').addEventListener('click', function(e) {
+  if (e.target===this) closeModal();
+});
+</script>
+</body>
+</html>
